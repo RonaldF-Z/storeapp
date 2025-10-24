@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block content %}
+    <h1>Order Sumaryyy</h1>
+
+<div class="container mt-5">
+	<div class="d-flex flex-column align-items-center gap-3">
+        <div>
+            <h1>Order Summary</h1>
+        </div>
+	{% for product in order_items %}
+		<div class="w-100 mb-3 d-flex justify-content-center">
+			<div class="d-flex align-items-center border p-2 mb-2" style="width: 100%; max-width: 800px;">
+				<form action="{% url 'product_detail' product.product.product_name|urlencode %}" method="POST" class="d-flex align-items-center me-auto" style="gap: 1rem; width: 100%;">
+					{% csrf_token %}
+					<input type="hidden" name="product_id" value="{{product.product.p_id}}">
+					<div class="d-flex align-items-center mx-2">
+						<button type="submit" class="d-flex align-items-center" style="all: unset; cursor: pointer;">
+							<img src="{{product.product.image_url}}" class="custom-img" style="width: 70px; height: 100px;">
+						</button>
+					</div>
+					<div class="ellipsis me-auto">
+						<button type="submit" style="all: unset; cursor: pointer; text-align: left; flex: 1;">
+							<div>
+								<label class="form-label m-0">Product</label>
+								<p class="product-title m-0">{{ product.product.product_name }}</p>
+							</div>
+						</button>
+					</div>
+				</form>
+				<div class="col-2 text-center">
+					<label for="quantity" class="form-label">Quantity</label>
+					<p id="quantity">{{product.quantity}}</p>
+				</div>
+				<div class="col-2 text-center">
+					<label for="quantity" class="form-label">Unit Price</label>
+					<p id="quantity">${{product.product.price}}</p>
+				</div>
+				<div class="col-2 text-center">
+					<label for="price" class="form-label text-center">Amount</label>
+					<p id="price">${{product.price}}</p>
+				</div>
+			</div>
+		</div>
+	{% endfor %}
+	</div>
+	<div class="text-center">
+		<h3>Total Amount: ${{order.total_amount}}</h1>
+	</div>
+    <div class="text-center">
+        <form action="{% url 'payment:process' %}" method="POST">
+            <button class="btn btn-primary" type="submit" value="Pay now">Pay Now</button>
+            {% csrf_token %}
+        </form>
+    </div>
+</div>
+{% endblock %}

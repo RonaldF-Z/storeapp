@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<h1 class="mt-5">ORDER DETAIL</h1>
+
+<div class="container">
+	<div class="d-flex flex-column align-items-center gap-3">
+		<div class="d-flex justify-content-center gap-3">
+			{% if order_instance.logistic_status == 'Delivered' %}
+			<h3 id="status" class="text-success">Status: {{order_instance.logistic_status}}</h3>
+			{% elif order_instance.logistic_status == 'Cancelled' %}
+			<h3 id="status" class="text-danger">Status: {{order_instance.logistic_status}}</h3>
+			{% elif order_instance.logistic_status == 'In Stand' %}
+			<h3 id="status" class="text-warning">Status: {{order_instance.logistic_status}}</h3>
+			{% else %}
+			<h3 id="status" class="text-info">Status: {{order_instance.logistic_status}}</h3>
+			{% endif %}
+			<h3>{{order_instance.updated_at|date:"j \d\e F \d\e Y \a \l\a\s H:i"}}</h3>
+		</div>
+	{% for product in products_in_order %}
+		<div class="w-100 mb-3 d-flex justify-content-center">
+			<div class="d-flex align-items-center border p-2 mb-2" style="width: 100%; max-width: 800px;">
+				<form action="{% url 'product_detail' product.product.product_name|urlencode %}" method="POST" class="d-flex align-items-center me-auto" style="gap: 1rem; width: 100%;">
+					{% csrf_token %}
+					<input type="hidden" name="product_id" value="{{product.product.p_id}}">
+					<div class="d-flex align-items-center mx-2">
+						<button type="submit" class="d-flex align-items-center" style="all: unset; cursor: pointer;">
+							<img src="{{product.product.image_url}}" class="custom-img" style="width: 70px; height: 100px;">
+						</button>
+					</div>
+					<div class="ellipsis me-auto">
+						<button type="submit" style="all: unset; cursor: pointer; text-align: left; flex: 1;">
+							<div>
+								<label class="form-label m-0">Product</label>
+								<p class="product-title m-0">{{ product.product.product_name }}</p>
+							</div>
+						</button>
+					</div>
+				</form>
+				<div class="col-2 text-center">
+					<label for="quantity" class="form-label">Quantity</label>
+					<p id="quantity">{{product.quantity}}</p>
+				</div>
+				<div class="col-2 text-center">
+					<label for="quantity" class="form-label">Unit Price</label>
+					<p id="quantity">${{product.product.price}}</p>
+				</div>
+				<div class="col-2 text-center">
+					<label for="price" class="form-label text-center">Amount</label>
+					<p id="price">${{product.price}}</p>
+				</div>
+			</div>
+		</div>
+	{% endfor %}
+	</div>
+	<div class="text-center">
+		<h3>Total Amount: ${{order_instance.total_amount}}</h1>
+	</div>
+	<div class="d-flex justify-content-center gap-2">
+		<div>
+			<form action="{% url 'payment:process' %}" method="POST">
+				{% if order_instance.logistic_status == "Cancelled" or order_instance.payment_status == "Paid" %}
+				<button class="btn btn-primary" disabled>Pay Now</button>
+				{% else %}
+				<button class="btn btn-primary">Pay Now</button>
+				{% endif %}
+				<input type="hidden" name="order_id" value="{{order_instance.id}}">
+				{% csrf_token %}
+			</form>
+		</div>
+		<div>
+			<form method="POST">
+				{% csrf_token %}
+				{% if order_instance.logistic_status != 'Cancelled' and order_instance.payment_status != 'Paid' %}
+				<input type="hidden" name="order_id" value="{{order_instance.id}}">
+				<input type="hidden" name="Cancelled" value="Cancelled">
+				<button class="btn btn-danger">Cancel</button>
+				{% endif %}
+			</form>
+		</div>
+	</div>
+</div>
+
+{% endblock %}

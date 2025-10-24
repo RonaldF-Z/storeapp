@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<h1 class="mt-5">HISTORIAL PEDIDOS</h1>
+
+<div>
+	{% for order in orders %}
+	<div class="d-flex justify-content-center gap-3">
+		<a href="{% url 'order_detail' order.id %}" style="text-decoration: none;color: inherit;">
+			<div class="d-flex justify-content border mb-3 gap-4">
+				<div>
+					<label for="order_id" class="form-label">Id Order</label>
+					<p id="order_id">{{order.id}}</p>
+				</div>
+				<div>
+					<label for="total_amount" class="form-label">Total Amount</label>
+					<p id="total_amount">{{order.total_amount}}</p>
+				</div>
+				<div>
+					<label for="created_at" class="form-label text-center">Order Date</label>
+					<p id="created_at">{{order.created_at|date:"j/n/Y H:i"}}</p>
+				</div>
+				<div>
+					<label for="status" class="form-label">Status</label>
+					{% if order.logistic_status == 'Delivered' %}
+					<p id="status" class="text-success">{{order.logistic_status}}</p>
+					{% elif order.logistic_status == 'Cancelled' %}
+					<p id="status" class="text-danger">{{order.logistic_status}}</p>
+					{% elif order.logistic_status == 'In Stand' %}
+					<p id="status" class="text-warning">{{order.logistic_status}}</p>
+					{% else %}
+					<p id="status" class="text-info">{{order.logistic_status}}</p>
+					{% endif %}
+				</div>
+				<div>
+					<label for="payment_status" class="form-label">Payment</label>
+					<p id="payment_status">{{order.payment_status}}</p>
+				</div>
+				<div>
+					<label for="updated_at" class="form-label">Last updated</label>
+					<p id="updated_at">{{order.updated_at|date:"j/n/Y H:i"}}</p>
+				</div>
+			</div>
+		</a>
+		<form method="POST">
+			{% csrf_token %}
+			{% if order.logistic_status == 'Cancelled' or order.logistic_status == 'Delivered' or order.payment_status == 'Paid'%}
+			<button type="button" onclick='window.location.href="{% url "order_detail" order.id %}"' class="btn btn-secondary">Details</button>
+			{% else %}
+			<input type="hidden" name="order_id" value="{{order.id}}">
+			<input type="hidden" name="Cancelled" value="Cancelled">
+			<button class="btn btn-danger">Cancel</button>
+			{% endif %}
+		</form>
+	</div>
+	{% endfor %}
+</div>
+
+{% endblock %}

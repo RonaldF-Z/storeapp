@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+{% block content %}
+{% load querystring %}
+<main class="ms-4">
+	<h1 class="mt-5">Bienvenido</h1>
+	<h2 class="text-center">Store App</h2>
+	<form method="GET" onsubmit="removeEmptyFields(this)">
+		<div class="d-flex justify-content-center gap-5">
+			<div>
+				{% if searched_product %}
+					<input class="bg-dark" type="text" name="searched_product" value="{{searched_product}}" id="search" placeholder="Write product to search" style="color: white;">
+				{% else %}
+					<input class="bg-dark" type="text" name="searched_product" id="searched_product" placeholder="Write product to search" style="color: white;">
+				{% endif %}
+				
+			</div>
+			<div>
+		    	<label for="chosen_category">Categoria:</label>
+			    <select class="bg-dark text-white" name="chosen_category" id="chosen_category" onchange="handleCategoryChange(this)">
+			    	<option class="text-white" value='' {% if not selected_cat %}selected{% endif %}>-- Selecciona una categoría --</option>
+			        {% for category in list_category %}
+			            <option class="text-white" value="{{category.category_name}}" {% if category.category_name == selected_cat %}selected{% endif %}>
+			                {{ category }}
+			            </option>
+			        {% endfor %}
+			    </select>
+			</div>
+		</div>
+	</form>
+
+	<div class="pagination d-flex justify-content-center">
+	    <span class="step-links">
+		{% if page_obj.has_previous %}
+			<a href="?{% build_query searched_product=searched_product chosen_category=selected_cat page=1 %}">&laquo;</a>
+			<a href="?{% build_query searched_product=searched_product chosen_category=selected_cat page=page_obj.previous_page_number %}">&laquo;</a>
+		{% endif %}
+		<span>{{ page_obj.number }}-{{ page_obj.paginator.num_pages }}</span>
+		{% if page_obj.has_next %}
+			<a href="?{% build_query searched_product=searched_product chosen_category=selected_cat page=page_obj.next_page_number %}">></a>
+			<a href="?{% build_query searched_product=searched_product chosen_category=selected_cat page=page_obj.paginator.num_pages %}">&raquo;</a>
+	    {% endif %}
+		</span>
+	</div>
+
+<!-- LISTA PRODUCTOS EN PANTALLA -->
+    <div class="container mt-4">
+        <div class="row">
+            {% for product in page_obj %}
+            <div class="col-md-3 mt-4">
+            	<div class="card bg-dark text-white fixed-card d-flex flex-column">
+                	<form action="{% url 'product_detail' product.product_name|urlencode %}" method="POST">
+                		{% csrf_token %}
+                		<input type="hidden" name="product_id" value="{{product.p_id}}">
+						<div class="d-flex justify-content-center">
+							<button type="submit" style="all: unset; cursor: pointer;">
+	                    		<img src="{{product.image_url}}" class="card-img-top img-fluid" alt="img_product" style="cursor: pointer;">
+							</button>
+						</div>
+	                    <div class="card-body d-flex flex-column justify-content-between">
+	                    	<button type="submit" style="all: unset; text-align: center; cursor: pointer;">
+		                        <h6 class="card-title text-center auto-adjust" style="cursor: pointer;">{{product.product_name}}</h6>
+							</button>
+	                        <h7 class="card-text text-center">${{product.price}}</h7>
+	                    </div>
+                	</form>
+                    <div class="mt-auto d-flex justify-content-center gap-2 mb-2">
+                        <form method="POST">
+                            {% csrf_token %}
+                            <input type="hidden" name="product_id" value="{{product.p_id}}">
+                            {% if product.is_in_cart %}
+                            <input type="hidden" name="remove_cart" value="remove">
+                            <button class="btn btn-danger mt-1"><i class="fas fa-shopping-cart"></i></button>
+                            {% else %}
+                            <input type="hidden" name="add_cart" value="add">
+                            <button class="btn btn-secondary mt-1"><i class="fas fa-shopping-cart"></i></button>
+                            {% endif %}
+                        </form>
+                        <form method="POST">
+                            {% csrf_token %}
+                            <input type="hidden" name="product_id" value="{{product.p_id}}">
+                            {% if product.is_in_wishlist %}
+                            <input type="hidden" name="remove_wishlist" value="remove">
+                            <button class="btn btn-danger mt-1"><i class="fas fa-heart"></i></button>
+                            {% else %}
+                            <input type="hidden" name="add_wishlist" value="add">
+                            <button class="btn btn-secondary mt-1"><i class="fas fa-heart"></i></button>
+                            {% endif %}
+                        </form>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="pagination d-flex justify-content-center">
+	    <span class="step-links">
+		{% if page_obj.has_previous %}
+			<a href="?{% build_query searched_product=searched_product chosen_category=selected_cat page=1 %}">&laquo;</a>
+			<a href="?{% build_query searched_product=searched_product chosen_category=selected_cat page=page_obj.previous_page_number %}">&laquo;</a>
+		{% endif %}
+		<span>{{ page_obj.number }}-{{ page_obj.paginator.num_pages }}</span>
+		{% if page_obj.has_next %}
+			<a href="?{% build_query searched_product=searched_product chosen_category=selected_cat page=page_obj.next_page_number %}">></a>
+			<a href="?{% build_query searched_product=searched_product chosen_category=selected_cat page=page_obj.paginator.num_pages %}">&raquo;</a>
+	    {% endif %}
+		</span>
+	</div>
+
+	<script>
+	function removeEmptyFields(form) {
+		const elements = form.elements;
+		for (let i = elements.length - 1; i >= 0; i--) {
+			const el = elements[i];
+			if (el.name && el.value.trim() === '') {
+				el.removeAttribute('name'); // Esto evita que se envíen vacíos
+			}
+		}
+	}
+	function handleCategoryChange(selectElement) {
+		const form = selectElement.form;
+		removeEmptyFields(form); // Limpia antes de enviar
+		form.submit();
+	}
+	</script>
+</main>
+{% endblock %}

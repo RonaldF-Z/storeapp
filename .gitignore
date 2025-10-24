@@ -1,0 +1,8 @@
+.venv
+.env
+__pycache__
+docker-compose-dev.yml
+db.sqlite3
+archive.zip
+amazon_categories.csv
+amazon_products.csv

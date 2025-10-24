@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<h1>WISHLIST</h1>
+
+<div class="container mt-4">
+    <div class="row">
+        {% for product in products_in_wishlist %}
+        <div class="col-md-3 mt-4">
+            <div class="card bg-dark text-white fixed-card d-flex flex-column">
+            	<form action="{% url 'product_detail' product.product_name|urlencode %}" method="POST">
+            		{% csrf_token %}
+                    <div class="d-flex justify-content-center">
+                        <input type="hidden" name="product_id" value="{{product.p_id}}">
+                        <button type="submit" style="all: unset; cursor: pointer;">
+                            <img src="{{product.image_url}}" class="card-img-top img-fluid" alt="img_product" style="cursor: pointer;">
+                        </button>
+                    </div>
+                    <div class="card-body d-flex flex-column justify-content-center">
+                        <button type="submit" style="all: unset; text-align: center; cursor: pointer;">
+                            <h6 class="card-title text-center auto-adjust" style="cursor: pointer;">{{product.product_name}}</h6>
+                        </button>
+                        <h7 class="card-text text-center">${{product.price}}</h7>
+                    </div>
+            	</form>
+                <div class="mt-auto d-flex justify-content-center gap-2 mb-2">
+                    <form method="POST">
+                        {% csrf_token %}
+                        <input type="hidden" name="product_id" value="{{product.p_id}}">
+                        {% if product.is_in_cart %}
+                        <input type="hidden" name="remove_cart" value="remove">
+                        <button class="btn btn-danger mt-1 btn-quitar-wp" data-id="{{product.p_id}}">
+                            <i class="fas fa-shopping-cart"></i>
+                        </button>
+                        {% else %}
+                        <input type="hidden" name="add_cart" value="add">
+                        <button class="btn btn-secondary mt-1 btn-aniadir-wp" data-id="{{product.p_id}}">
+                            <i class="fas fa-shopping-cart"></i>
+                        </button>
+                        {% endif %}
+                    </form>
+                    <form method="POST">
+                        {% csrf_token %}
+                        <input type="hidden" name="product_id" value="{{product.p_id}}">
+                        <input type="hidden" name="remove_wishlist" value="remove">
+                        <button class="btn btn-danger mt-1"><i class="fas fa-heart"></i></button>  
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

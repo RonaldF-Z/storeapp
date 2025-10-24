@@ -1,0 +1,10 @@
+.venv
+.env
+.gitignore
+__pycache__
+docker-compose-dev.yml
+docker-compose-prod.yml
+Dockerfile
+db.sqlite3
+requirements.txt
+archive.zip

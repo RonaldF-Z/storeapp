@@ -1,0 +1,38 @@
+version: '3.9'
+
+services:
+  restoreapp:
+    build: .
+    ports: 
+      - "4000:8000"
+    environment:
+      - DB_HOST=db
+      - DB_USER=${DB_USER}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - DB_NAME=${DB_NAME}
+      - DB_PORT=${DB_PORT}
+      - DEBUG=${DEBUG}
+      - SECRET_KEY=${SECRET_KEY}
+      - DATABASE_URL=postgres://${DB_USER}:${DB_PASSWORD}@db:${DB_PORT}/${DB_NAME}
+      - STRIPE_PK=${STRIPE_PK}
+      - STRIPE_SK=${STRIPE_SK}
+      - STRIPE_API_VERSION=${STRIPE_API_VERSION}
+    volumes:
+      - ./:/usr/src/restore_app
+    depends_on:
+      - db
+    command: python manage.py runserver 0.0.0.0:8000
+
+  db:
+    image: postgres:15
+    ports:
+      - "5000:5432"
+    environment:
+      - POSTGRES_DB=${DB_NAME}
+      - POSTGRES_USER=${DB_USER}
+      - POSTGRES_PASSWORD=${DB_PASSWORD}
+    volumes:
+      - postgres-db-dev:/var/lib/postgresql/data
+
+volumes:
+  postgres-db-dev:
